@@ -4,7 +4,7 @@ const { admin } = require('../config/firebase');
 exports.register = async (req, res) => {
   try {
     const { email, password, firstName, lastName, role } = req.body;
-
+console.log('Registering user with email:', email);
     // Create Firebase user
     const firebaseUser = await admin.auth().createUser({
       email,

@@ -1,4 +1,8 @@
 const mongoose = require('mongoose');
+const { initializeApp } = require('firebase/app');
+//const { firebaseConfig } = require('../config/firebase');
+//const app = initializeApp(firebaseConfig);
+//exports.auth = getAuth(app);
 
 const userSchema = new mongoose.Schema({
   email: {

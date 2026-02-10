@@ -15,7 +15,9 @@ const uploadToS3 = async (file, folder) => {
     ACL: 'public-read'
   };
 
-  const result = await s3.upload(params).promise();
+  const result = await s3.upload(params).promise().catch((err) => {
+    console.log(`S3 Upload Error: ${err.message}`);
+  });
   return result.Location;
 };
 
