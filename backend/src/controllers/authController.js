@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { admin } = require('../config/firebase');
 
+
 exports.register = async (req, res) => {
   try {
     const { email, password, firstName, lastName, role } = req.body;
@@ -37,12 +38,21 @@ console.log('Registering user with email:', email);
 
 exports.login = async (req, res) => {
   try {
-    const { firebaseUid } = req.body;
+    // 1. Get token from Header
+    const authHeader = req.headers.authorization;
+    const idToken = authHeader && authHeader.split(' ')[1];
 
+    if (!idToken) return res.status(401).json({ error: 'No token provided' });
+
+    // 2. Verify the token with Firebase Admin
+    const decodedToken = await admin.auth().verifyIdToken(idToken);
+    const firebaseUid = decodedToken.uid; // This is now verified and safe!
+
+    // 3. Find user in MongoDB
     const user = await User.findOne({ firebaseUid });
 
     if (!user) {
-      return res.status(404).json({ error: 'User not found' });
+      return res.status(404).json({ error: 'User not found in database' });
     }
 
     res.json({
@@ -50,14 +60,12 @@ exports.login = async (req, res) => {
       user: {
         id: user._id,
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
         role: user.role,
         subscription: user.subscription
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(401).json({ error: 'Invalid or expired token' });
   }
 };
 
